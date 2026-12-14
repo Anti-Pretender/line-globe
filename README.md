@@ -5,6 +5,10 @@ Everything — geometry, textures, flags, intro texts and three.js — is inline
 one HTML file. It makes **zero external network requests** and works from both
 `file://` and `https://`.
 
+One optional exception: the **墨纸 (Ink)** interface theme lazily fetches a single
+serif webfont (Noto Serif SC) when it is selected, and quietly falls back to the
+system serif when offline. The other three themes request nothing at all.
+
 ## Deploy to GitHub Pages
 
 1. Put `index.html` at the **repository root**.
@@ -38,6 +42,9 @@ file previewers often disable scripts or WebGL and show a blank/black screen.
   filled with its own flag).
 - **236 embedded flags** with real shapes and transparency preserved (Nepal's
   pennant, 1:1 Swiss/Vatican flags).
+- **4 interface themes** — 原版 / 墨纸 / 深空 / 图鉴 — picked from the 主题 button in
+  the toolbar and remembered in `localStorage`. They restyle chrome, panels, HUD
+  and dock only; quiz logic, decks and records are untouched.
 - **Bilingual search** (Chinese / English / ISO codes / aliases) with flag,
   Chinese name and English name per row.
 - **Dice button** for a random country, **skip** marking, **American male TTS**
