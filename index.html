@@ -5387,6 +5387,67 @@ body.t-a .gs.gs-hint { font-weight: 600; }
    body.playing #info-panel{display:none!important} 把它藏了，这里按玩法放开。 */
 body.playing #info-panel.open { display: flex !important; }
 
+/* ============ 第六轮：四套主题的工具栏统一到「墨纸」的基准位置 ============
+   基准（墨纸）：视口底部居中，46px 高，一条横排，顺序固定为
+   倍率 / 找国家 / 搜索 / 随机 / 记录 / 主题 / 设置。
+   其余三套只换颜色与圆角，位置、高度、按钮顺序全部对齐，切主题不再“跳位置”。 */
+body .quick { position: fixed; top: auto; right: auto; bottom: 38px; left: 50%;
+  transform: translateX(-50%); margin: 0; height: 46px; display: flex;
+  align-items: stretch; gap: 0; padding: 0; max-width: none; }
+body .quick #zoom-label { margin: 0; height: 46px; }
+body .quick button { height: 46px; }
+
+/* 原版：从左上角胶囊改成同一条底部横条，只保留原来的蓝白配色 */
+body:not(.t-a):not(.t-b):not(.t-c) .quick {
+  background: rgba(255, 255, 255, .86); border: 1px solid rgba(70, 140, 175, .18);
+  border-radius: 10px; overflow: hidden;
+  box-shadow: 0 10px 30px rgba(30, 90, 125, .12);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+body:not(.t-a):not(.t-b):not(.t-c) .quick #zoom-label {
+  padding: 0 14px; border: 0; background: transparent; border-radius: 0; }
+body:not(.t-a):not(.t-b):not(.t-c) .quick button {
+  padding: 0 14px !important; font-size: 12px !important; border: 0;
+  border-left: 1px solid rgba(70, 140, 175, .14); border-radius: 0;
+  background: transparent !important; box-shadow: none !important; }
+body:not(.t-a):not(.t-b):not(.t-c) .quick button:hover { background: rgba(21, 101, 192, .06) !important; }
+body:not(.t-a):not(.t-b):not(.t-c) .quick #btn-game {
+  background: #1565c0 !important; color: #fff !important; letter-spacing: .06em; }
+
+/* 深空：位置与高度对齐，仍保留玻璃气泡坞与圆形按钮 */
+body.t-b .quick { padding: 4px; gap: 4px; border-radius: 999px; height: 46px; }
+body.t-b .quick #zoom-label { height: 38px; }
+body.t-b .quick button { height: 38px; width: 38px; }
+body.t-b .quick #btn-game { width: auto; }
+
+/* 图鉴：从右上角移到同一条底部横条，做成白色分段控件 */
+body.t-c .quick { gap: 0; padding: 0; background: #fff; border: 1px solid var(--line);
+  border-radius: 10px; overflow: hidden; box-shadow: 0 10px 28px rgba(16, 40, 40, .1); }
+body.t-c .quick #zoom-label { border: 0; background: transparent; border-radius: 0;
+  height: 46px; padding: 0 14px; box-shadow: none; }
+body.t-c .quick button { border: 0; border-left: 1px solid var(--line);
+  border-radius: 0; background: transparent !important; box-shadow: none !important;
+  padding: 0 14px !important; }
+body.t-c .quick button:hover { background: #F5F8F8 !important; }
+body.t-c .quick #btn-game { background: var(--gr) !important; border-left: 0; }
+
+/* 窄屏：同样落在底部居中，只收窄内边距 */
+@media (max-width: 640px) {
+  body .quick { bottom: 20px; }
+  body:not(.t-a):not(.t-b):not(.t-c) .quick button { padding: 0 11px !important; }
+  body.t-c .quick button { padding: 0 11px !important; }
+}
+
+/* 图鉴原先写死 top/right，特异性高于上面的统一规则，这里显式压回底部居中 */
+body.t-c .quick { top: auto !important; right: auto !important; bottom: 38px !important;
+  left: 50% !important; transform: translateX(-50%) !important; }
+@media (max-width: 640px) {
+  body.t-c .quick { bottom: 20px !important; }
+}
+
+/* 深空原先 bottom:30，一并压到同一基线 */
+body.t-b .quick { bottom: 38px !important; top: auto !important; left: 50% !important; transform: translateX(-50%) !important; }
+@media (max-width: 640px) { body.t-b .quick { bottom: 20px !important; } }
+
 </style>
 <script>
 /* 界面主题：四套皮肤切换（原版 / 墨纸 / 深空 / 图鉴） */
