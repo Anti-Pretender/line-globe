@@ -5369,6 +5369,22 @@ body.t-b .gm { color: #7E9CB4; }
   body:not(.t-a):not(.t-b):not(.t-c) .quick #btn-game .lb { display: inline; }
 }
 
+/* ---- 第五轮修订 ---- */
+/* 答题时地球就是答题盘：简介浮窗、右侧「已点亮」浮标一律收起。
+   否则从浏览态带着简介进来答题，题干国家的答案会直接摊在脸上。 */
+body.playing #info-panel { display: none !important; }
+body.playing #sel { display: none !important; }
+
+/* 墨纸：按钮、答题状态提示、搜索框统一衬线。之前只有标题换了宋体，
+   点错的「❌ 你点的是…」和提示的「💡 …」还是系统黑体，混搭很明显。 */
+body.t-a .gs,
+body.t-a button,
+body.t-a input,
+body.t-a .dcard-name,
+body.t-a .tcard .nm { font-family: var(--serif); }
+body.t-a .gs { letter-spacing: .08em; }
+body.t-a .gs.gs-hint { font-weight: 600; }
+
 </style>
 <script>
 /* 界面主题：四套皮肤切换（原版 / 墨纸 / 深空 / 图鉴） */
