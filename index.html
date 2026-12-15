@@ -1291,6 +1291,7 @@
     skipped: { hi: '#d59a00', fill: '#ffe9a3' }
   };
   let tone = 'normal';
+  window.__GL_TONE = TONE; window.__GL_setTone = function (k) { setTone(k); }; window.__GL_getTone = function () { return tone; };
   function setTone(k) {
     tone = TONE[k] ? k : 'normal';
     const c = TONE[tone];
@@ -1311,7 +1312,8 @@
      卫星白线、自然地貌细灰线走各自的 SAT_LINE / MAP_LINE，不受这个选择影响。 */
   const LINE_STYLES = {
     dark:  { grid: ['#a6c6d6', 0.50], equator: ['#4a9bc0', 0.70], border: ['#1f6486', 0.95] },
-    light: { grid: ['#e2eef5', 1.00], equator: ['#bddae8', 1.00], border: ['#90b2c3', 1.00] }
+    light: { grid: ['#e2eef5', 1.00], equator: ['#bddae8', 1.00], border: ['#90b2c3', 1.00] },
+    ink:   { grid: ['#CBC5B6', 0.52], equator: ['#9C9587', 0.62], border: ['#1B1A17', 0.94] },
   };
   function currentNormLine() { return LINE_STYLES[lineStyle] || LINE_STYLES.dark; }
   function applyLineStyle(k) {
@@ -1324,6 +1326,7 @@
     saveSettings();
     return lineStyle;
   }
+  window.__GL_applyLineStyle = function (k) { return applyLineStyle(k); }; window.__GL_lineStyle = function () { return lineStyle; };
   function syncLineStyle() {
     const d = $id('btn-line-dark'), l = $id('btn-line-light');
     if (d) d.classList.toggle('on', lineStyle === 'dark');
@@ -2284,6 +2287,7 @@
   const chip = document.getElementById('sel');
   const selName = document.getElementById('sel-name');
 
+  window.__GL_select = function (i) { selectCountry(i); }; window.__GL_selIdx = function () { return selectedIndex; };
   function selectCountry(idx) {
     if (highlight) {
       globe.remove(highlight);
@@ -4773,7 +4777,9 @@ body.t-a {
   background: var(--paper);
 }
 body.t-a #stage { background: radial-gradient(circle at 50% 44%, #FCFBF7 0%, #F6F4EF 52%, #EEEAE1 100%); }
-body.t-a #stage canvas { filter: grayscale(1) brightness(.56) contrast(1.12); }
+/* 墨线改由 ink 线稿配色负责（build.js 注入），这里不再做灰度压缩，
+   否则答对绿 / 答错红 / 跳过琥珀会被一起抽成灰，四态分不出来 */
+body.t-a #stage canvas { filter: contrast(1.03); }
 body.t-a header { top: 34px; left: 44px; }
 body.t-a header h1 { font-family: var(--serif); font-size: 39px; font-weight: 900;
   letter-spacing: .14em; color: var(--ink); line-height: 1; }
@@ -4963,7 +4969,8 @@ body.t-b { --bg0: #05080D; --gl: #4FE3C1; --gl2: #7CF7D8; --line: rgba(120, 210,
   --tx: #E6F4FF; --tx2: #93AEC4; --tx3: #5E7E96;
   background: var(--bg0); }
 body.t-b #stage { background: radial-gradient(circle at 50% 42%, #0E1A28 0%, #080F18 52%, #04070B 100%); }
-body.t-b #stage canvas { filter: saturate(1.35) hue-rotate(-22deg) brightness(1.12); }
+/* 不能再用 hue-rotate：会把答对绿转成偏黄。深空的青色改由四态色本身承担 */
+body.t-b #stage canvas { filter: saturate(1.1) brightness(1.03); }
 body.t-b header { top: 26px; left: 26px; }
 body.t-b header h1 { font-size: 13px; font-weight: 600; letter-spacing: .28em; color: var(--tx);
   display: flex; align-items: center; gap: 9px; }
@@ -5140,7 +5147,7 @@ body.t-c { --ink: #16211F; --ink2: #4E5F5C; --ink3: #7C8A88; --gr: #0F3D3A;
     linear-gradient(to bottom, rgba(15, 61, 58, .05) 1px, transparent 1px);
   background-size: 34px 34px; background-position: center center; }
 body.t-c #stage { background: transparent; }
-body.t-c #stage canvas { filter: grayscale(.42) brightness(1.02); }
+body.t-c #stage canvas { filter: grayscale(.12) contrast(1.06) brightness(1.01); }
 body.t-c header { top: 26px; left: 30px; display: flex; align-items: flex-start; gap: 10px; }
 body.t-c header h1 { font-size: 19px; font-weight: 800; letter-spacing: .06em; color: var(--ink);
   display: flex; align-items: center; gap: 9px; }
@@ -5310,7 +5317,7 @@ body.t-c .flagimg { filter: drop-shadow(0 0 .5px rgba(20, 50, 45, .45)); }
 body.t-a #panel-tabs { justify-content: flex-start; }
 body.t-a #panel-tabs button { flex: 0 0 auto; padding: 0 2px 11px; }
 body.t-b .quick #zoom-label { white-space: nowrap; }
-body.t-b #stage canvas { filter: saturate(1.18) brightness(1.06) contrast(1.02); }
+body.t-b #stage canvas { filter: saturate(1.15) brightness(1.04) contrast(1.02); }
 body.t-b #stage::after { content: ""; position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(circle at 50% 44%, rgba(0,0,0,0) 38%, rgba(2,5,10,.62) 100%); }
 
@@ -5328,7 +5335,7 @@ body.t-b.playing #stage::before { content: ""; position: absolute; inset: 0; poi
   background: linear-gradient(180deg, rgba(4,7,11,.9) 0%, rgba(4,7,11,.55) 22%, rgba(4,7,11,0) 40%); }
 
 /* C：地球更清晰；HUD 做成一张「题卡」 */
-body.t-c #stage canvas { filter: grayscale(.28) contrast(1.1) brightness(.99); }
+body.t-c #stage canvas { filter: grayscale(.12) contrast(1.08) brightness(1); }
 body.t-c #game-hud { top: 96px; left: 30px; background: #fff; border: 1px solid var(--line);
   border-radius: 10px; padding: 15px 18px 14px; box-shadow: 0 10px 30px rgba(16, 40, 40, .1);
   min-width: 244px; }
@@ -5388,6 +5395,80 @@ body.t-b .gm { color: #7E9CB4; }
   function get(k) { for (var i = 0; i < THEMES.length; i++) if (THEMES[i].k === k) return THEMES[i]; return THEMES[0]; }
   function stored() { try { return localStorage.getItem(KEY) || '0'; } catch (e) { return '0'; } }
 
+  /* ---- 3D 地球的配色也要跟着主题走 ----
+     原站的选中/答对/答错/跳过是蓝/绿/红/琥珀四组常量，墨纸主题用 CSS 灰度滤镜
+     压成墨线时它们全被抽成灰，四态就分不出来了。这里改成：
+       · 主题自带一套「四态色 + 线稿色」，直接改写应用里的调色板；
+       · 墨纸另有一套 ink 线稿（近黑国界、暖灰网格），去掉灰度滤镜后仍是墨线；
+       · 切回其他主题时把调色板和线稿还原成原样。 */
+  var TONE_DEFAULT = {
+    normal: { hi: '#0b7fc9', fill: '#bfe4f7' },
+    good: { hi: '#2e9e4f', fill: '#dcf3e3' },
+    bad: { hi: '#e53935', fill: '#ffe3e1' },
+    skipped: { hi: '#d59a00', fill: '#ffe9a3' }
+  };
+  var PALETTE = {
+    /* 墨纸：靛青 / 石绿 / 朱砂 / 赭石，都是纸面上压得住的传统颜料；线稿走 ink */
+    a: {
+      line: 'ink',
+      tone: {
+        normal: { hi: '#2F5D73', fill: '#CBDCE0' },
+        good: { hi: '#3F7D55', fill: '#CFE5D7' },
+        bad: { hi: '#B23A2A', fill: '#F0D2C9' },
+        skipped: { hi: '#A9761F', fill: '#EEDCAF' }
+      }
+    },
+    /* 深空：亮青 / 亮绿 / 亮红 / 暖金，深底上要跳得出来；线稿沿用深色那套 */
+    b: {
+      line: 'dark',
+      tone: {
+        normal: { hi: '#5FE3D4', fill: '#1B4A55' },
+        good: { hi: '#43D98A', fill: '#123D2A' },
+        bad: { hi: '#FF6B62', fill: '#4A1E1D' },
+        skipped: { hi: '#F5C451', fill: '#463614' }
+      }
+    },
+    /* 图鉴：冷灰白底，四态压深一点更清楚 */
+    c: {
+      line: 'dark',
+      tone: {
+        normal: { hi: '#2472A0', fill: '#D6E7F0' },
+        good: { hi: '#2E8B57', fill: '#DAEDE0' },
+        bad: { hi: '#C0392B', fill: '#F1DAD6' },
+        skipped: { hi: '#C08A16', fill: '#F2E6C8' }
+      }
+    }
+  };
+  var LINE_MEMO = 'globeQuiz.inkLineMemo.v1';
+  var inkOn = false, lineMemo = null;
+
+  function setTonePalette(p) {
+    var T = window.__GL_TONE;
+    if (!T) return;
+    Object.keys(TONE_DEFAULT).forEach(function (name) {
+      var v = (p && p[name]) || TONE_DEFAULT[name];
+      if (T[name]) { T[name].hi = v.hi; T[name].fill = v.fill; }
+    });
+    if (window.__GL_setTone && window.__GL_getTone) window.__GL_setTone(window.__GL_getTone());
+  }
+
+  function setLineStyle(k) {
+    if (!window.__GL_applyLineStyle) return;
+    if (k === 'ink') {
+      if (!inkOn) {
+        lineMemo = window.__GL_lineStyle ? window.__GL_lineStyle() : 'dark';
+        try { localStorage.setItem(LINE_MEMO, lineMemo); } catch (e) {}
+        inkOn = true;
+      }
+      window.__GL_applyLineStyle('ink');
+    } else if (inkOn) {
+      var back = lineMemo;
+      if (!back || back === 'ink') { try { back = localStorage.getItem(LINE_MEMO) || 'dark'; } catch (e) { back = 'dark'; } }
+      window.__GL_applyLineStyle(back === 'light' ? 'light' : 'dark');
+      inkOn = false;
+    }
+  }
+
   function paintIcons() {
     Object.keys(SVG).forEach(function (id) {
       var b = byId(id);
@@ -5414,6 +5495,16 @@ body.t-b .gm { color: #7E9CB4; }
     if (t.k === 'a') ensureSerif();
     var skinBtn = document.querySelector('.skins button[data-skin="' + t.skin + '"]');
     if (skinBtn) skinBtn.click();
+    var pal = PALETTE[t.k] || null;
+    setTonePalette(pal && pal.tone);
+    setLineStyle(pal ? pal.line : 'restore');
+    /* 已经点亮/选中的国家按新配色重建一次；答题中不动，免得把答案简介弹出来 */
+    try {
+      if (!document.body.classList.contains('playing') && window.__GL_selIdx && window.__GL_select) {
+        var si = window.__GL_selIdx();
+        if (si >= 0) window.__GL_select(si);
+      }
+    } catch (e) {}
     document.querySelectorAll('.tcard').forEach(function (c) {
       c.classList.toggle('on', c.getAttribute('data-k') === t.k);
     });
